@@ -44,12 +44,16 @@ python3 tools/build-minimal.py
 
 Edit project copy in the original pages and run it again. The opening screen, intro, experience and about copy lives in the script; the design is in `minimal/style.css` and `minimal/app.js`. The pages carry `noindex` while it is an alternative.
 
+## Motion page
+
+`motion/` shows only the motion work: a first screen with the portrait and the reel, then every project edge to edge. It has its own styles and script (`motion/motion.css`, `motion/motion.js`) and shares nothing with `minimal/`. `python3 tools/build-motion.py` writes the page from the list `WORK` in that script. `python3 tools/build-motion-media.py` cuts the reel, the loops for phones and the strips of frames; run it first when a clip or a cut changes. Both need ffmpeg, and the reel also needs `originals/`, a local folder with the full-size videos.
+
 ## Checks before publishing
 
 Serve the folder and open it in a browser:
 
 ```bash
-python3 -m http.server 8765
+python3 tools/serve.py
 ```
 
 Then run `await checkClippedText()` from `tools/check-clipped-text.js` in the console. It must report `clipped: 'none'`.

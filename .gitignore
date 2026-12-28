@@ -4,3 +4,6 @@
 # Local only: Claude Code settings and the pre-redesign backups / original images
 .claude/
 _backup/
+
+# Links to the full-size videos the motion reel is cut from
+originals/
