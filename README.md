@@ -34,6 +34,16 @@ Every page uses `assets/css/site.css` and `assets/js/site.js` (cursor, nav, butt
 
 - **Links:** anything that leaves the site (WhatsApp, LinkedIn, IconScout, GitHub, lab apps, the CV) opens in a new tab: `target="_blank" rel="noopener"`.
 
+## Minimal version
+
+`minimal/` is an alternative version of the whole site: one column, a fixed index on the left, light and dark mode. Its pages are generated from the ones above:
+
+```bash
+python3 tools/build-minimal.py
+```
+
+Edit project copy in the original pages and run it again. The opening screen, intro, experience and about copy lives in the script; the design is in `minimal/style.css` and `minimal/app.js`. The pages carry `noindex` while it is an alternative.
+
 ## Checks before publishing
 
 Serve the folder and open it in a browser:
