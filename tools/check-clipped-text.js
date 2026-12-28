@@ -72,6 +72,8 @@ async function checkClippedText(pages = [
         for (let a = el; a && a !== d.documentElement; a = a.parentElement) {
           const b = clipBox(a);
           if (!b) continue;
+          // A carousel's next cards sit wholly out of view until you scroll to them: that is not a cut
+          if (/auto|scroll/.test(w.getComputedStyle(a).overflowX) && (rr.left >= b.r - 1 || rr.right <= b.l + 1)) break;
           const over = Math.max(b.t - rr.top, rr.bottom - b.b, b.l - rr.left, rr.right - b.r);
           if (over > 1) { bad.push({ text: n.textContent.trim().slice(0, 40), cut: Math.round(over) + 'px', by: String(a.className || a.tagName).slice(0, 40) }); break; }
         }
