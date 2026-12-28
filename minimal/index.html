@@ -4,23 +4,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jordan Collao | Design Engineer &amp; Motion Designer</title>
-<meta name="description" content="Jordan Collao is a Design Engineer and Motion Designer from Perú. Interfaces and the motion inside them, so products feel clear, accessible and responsive.">
+<title>Jordan Collao | Design Engineer</title>
+<meta name="description" content="Jordan Collao is a Design Engineer from Perú. Interfaces and the motion inside them, so products feel clear, accessible and responsive.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://jordancollao.vercel.app/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <script>(function () { var t; try { t = localStorage.getItem('theme'); } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })();</script>
-<script>(function () { try { if (sessionStorage.getItem('minimal-splash') || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return; sessionStorage.setItem('minimal-splash', '1'); document.documentElement.dataset.splash = ''; } catch (e) {} })();</script>
+<script>(function () { try { var k = 'splash' + location.pathname.replace(/index\.html|\//g, ''); if (sessionStorage.getItem(k) || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return; sessionStorage.setItem(k, '1'); document.documentElement.dataset.splash = ''; } catch (e) {} })();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../minimal/style.css?v=202612281536">
-<script src="../minimal/app.js?v=202612281536" defer></script>
+<link rel="stylesheet" href="../minimal/style.css?v=202612281601">
+<script src="../minimal/app.js?v=202612281601" defer></script>
 </head>
 <body>
-<div class="splash" aria-hidden="true"><p>Jordan Collao<span>Design Engineer &amp; Motion Designer</span></p></div>
+<div class="splash" aria-hidden="true"><p>Jordan Collao<span>Design Engineer</span></p></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="side">
   <a class="brand" href="#main">Jordan Collao</a>
@@ -40,7 +40,7 @@
   <section class="intro" aria-label="Introduction">
     <img class="avatar" data-frame="img" data-size="76 × 76" src="../assets/jordan-avatar.webp" alt="Jordan Collao" width="76" height="76">
     <h1>Jordan Collao</h1>
-    <p class="role">Design Engineer &amp; Motion Designer · Lima, Perú</p>
+    <p class="role">Design Engineer · Lima, Perú</p>
     <p class="avail">open to work, Lima and remote</p>
     <div class="who" role="tablist" aria-label="Who is reading">
       <button type="button" role="tab" id="tab-0" aria-controls="pitch-0" aria-selected="true" tabindex="0">for everyone</button>
@@ -69,15 +69,21 @@
       <button type="button" data-f="app" aria-pressed="false">apps</button>
       <button type="button" data-f="motion" aria-pressed="false">motion</button>
       <button type="button" data-f="system" aria-pressed="false">systems</button>
+      <button type="button" data-f="ai" aria-pressed="false">ai</button>
     </div>
     <div class="grid">
+      <a class="card" href="../minimal/case-tastemakers.html" data-tags="ai">
+        <div class="shot"><img src="../assets/tastemakers/cover.webp" alt="" width="1600" height="1000"></div>
+        <h3>TasteMakers / Anthropic</h3>
+        <span class="meta">2026 · USA · Remote</span>
+      </a>
       <a class="card" href="../minimal/case-hidroroots.html" data-tags="web">
         <div class="shot"><img src="../assets/hidroroots/cover.webp" alt="" width="1600" height="1000"></div>
         <h3>HidroRoots</h3>
         <span class="meta">2025 · Perú</span>
       </a>
       <a class="card" href="../minimal/case-progresol.html" data-tags="app">
-        <div class="shot"><img src="../assets/progresol/cover.webp" alt="" width="1600" height="1000"></div>
+        <div class="shot"><img src="../assets/progresol/cover.webp" alt="" width="1600" height="1000" loading="lazy"></div>
         <h3>Progresol Plus</h3>
         <span class="meta">2023 · Perú</span>
       </a>
