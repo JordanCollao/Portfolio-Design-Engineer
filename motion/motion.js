@@ -75,47 +75,52 @@
     b.replaceWith(f); f.focus();
   }));
 
-  // LOTTIE: the player loads when the section is near; each animation runs only while visible
-  // The list repeats once and moves from right to left. Buttons step or stop it, and it can be dragged
-  const list = $('.lotties'), belt = $('.belt'), toggle = $('[data-toggle]');
-  [...list.children].forEach(t => { const c = t.cloneNode(); c.setAttribute('aria-hidden', 'true'); list.append(c); });
-  let x = 0, rest = 0, still = reduce, held = null, onScreen = false, before = 0;
-  const show = () => { toggle.setAttribute('aria-label', (still ? 'Play' : 'Pause') + ' the carousel'); toggle.classList.toggle('off', still); };
-  const step = now => {
-    const dt = Math.min(now - before, 50); before = now;
-    // rest: what is left of a step, eased out
-    const go = Math.abs(rest) < .5 ? rest : rest * (1 - Math.exp(-dt / 130));
-    rest -= go; x += go;
-    if (!still && held === null && !rest) x += dt * .06;
-    const half = list.scrollWidth / 2; x = (x % half + half) % half;
-    list.style.transform = `translate3d(${-x}px, 0, 0)`;
-    if (onScreen) requestAnimationFrame(step);
-  };
-  new IntersectionObserver(es => { const was = onScreen; onScreen = es.at(-1).isIntersecting; if (onScreen && !was) { before = performance.now(); requestAnimationFrame(step); } }).observe(belt);
-  $$('[data-step]').forEach(b => b.addEventListener('click', () => { rest += b.dataset.step * list.firstElementChild.offsetWidth * (innerWidth > 640 ? 2 : 1); if (reduce) { x += rest; rest = 0; } }));
-  toggle.addEventListener('click', () => { still = !still; show(); });
-  belt.addEventListener('pointerdown', e => { held = e.clientX; rest = 0; belt.setPointerCapture(e.pointerId); });
-  belt.addEventListener('pointermove', e => { if (held !== null) { x += held - e.clientX; held = e.clientX; } });
-  ['pointerup', 'pointercancel'].forEach(n => belt.addEventListener(n, () => { held = null; }));
-  show();
+  // LOTTIE: one at a time. When it ends a round, the next one comes in from the right. The player loads when the section is near
+  const box = $('#lottie'), big = $('.big', box), row = $('.thumbs', box), thumbs = $$('button', row), title = $('h3', box), toggle = $('[data-toggle]', box);
+  const cells = thumbs.map(t => { const d = document.createElement('div'); d.setAttribute('role', 'img'); d.setAttribute('aria-label', t.getAttribute('aria-label')); big.append(d); return d; });
+  const anims = [];
+  let at = -1, still = reduce, inView = false, ready = false;
+  const make = (el, i) => lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: false, animationData: JSON.parse(JSON.stringify(window.REEL_DATA[thumbs[i].dataset.file])) });
+  const run = () => anims.forEach((a, i) => { if (i === at && inView && !still) a.play(); else a.pause(); });
+  const say = () => { toggle.setAttribute('aria-label', (still ? 'Play' : 'Pause') + ' the animation'); toggle.classList.toggle('off', still); };
+  function go(i) {
+    if (!ready) return;
+    i = (i + thumbs.length) % thumbs.length;
+    if (i === at) return;
+    cells.forEach((c, k) => { c.classList.toggle('off', k === at); c.classList.toggle('on', k === i); });
+    if (at >= 0) { thumbs[at].removeAttribute('aria-current'); thumbs[at].style.removeProperty('--done'); }
+    at = i;
+    if (!anims[i]) {
+      const a = anims[i] = make(cells[i], i);
+      a.addEventListener('enterFrame', () => { if (at === i) thumbs[i].style.setProperty('--done', a.currentFrame / a.totalFrames); });
+      a.addEventListener('loopComplete', () => { if (at === i) go(i + 1); });
+    }
+    anims[i].goToAndStop(reduce ? 120 : 0, true);
+    thumbs[i].setAttribute('aria-current', 'true');
+    row.scrollTo({ left: thumbs[i].offsetLeft - (row.clientWidth - thumbs[i].offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+    title.textContent = thumbs[i].getAttribute('aria-label');
+    box.style.setProperty('--tint', thumbs[i].dataset.tint);
+    run();
+  }
+  thumbs.forEach((t, i) => t.addEventListener('click', () => go(i)));
+  $$('[data-step]', box).forEach(b => b.addEventListener('click', () => go(at + +b.dataset.step)));
+  toggle.addEventListener('click', () => { still = !still; say(); run(); });
+  // A sideways swipe on the large one changes it too
+  let from = null;
+  big.addEventListener('pointerdown', e => { from = e.clientX; });
+  addEventListener('pointerup', e => { if (from !== null && Math.abs(e.clientX - from) > 40) go(at + (e.clientX < from ? 1 : -1)); from = null; });
+  addEventListener('pointercancel', () => { from = null; });
+  say();
+  new IntersectionObserver(es => { inView = es.at(-1).isIntersecting; run(); }, { threshold: .15 }).observe(box);
   const load = src => new Promise((res, rej) => { const t = document.createElement('script'); t.src = src; t.onload = res; t.onerror = rej; document.head.append(t); });
   const near = new IntersectionObserver(es => {
     if (!es.some(e => e.isIntersecting)) return;
     near.disconnect();
-    Promise.all([load('https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie_light.min.js'), load(list.dataset.src)]).then(() => {
-      const anims = new Map();
-      const seen = new IntersectionObserver(es => es.forEach(e => {
-        let a = anims.get(e.target);
-        if (e.isIntersecting && !a) {
-          const data = window.REEL_DATA[e.target.dataset.file]; if (!data) return;
-          a = lottie.loadAnimation({ container: e.target, renderer: 'svg', loop: true, autoplay: false, animationData: JSON.parse(JSON.stringify(data)) });
-          anims.set(e.target, a);
-          if (reduce) a.goToAndStop(120, true);
-        }
-        if (a && !reduce) e.isIntersecting ? a.play() : a.pause();
-      }));
-      $$('.lottie').forEach(t => seen.observe(t));
+    Promise.all([load('https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie_light.min.js'), load(box.dataset.src)]).then(() => {
+      ready = true;
+      thumbs.forEach((t, i) => make(t.firstElementChild, i).goToAndStop(120, true));
+      go(0);
     }).catch(() => {});
   }, { rootMargin: '600px' });
-  near.observe(list);
+  near.observe(box);
 })();

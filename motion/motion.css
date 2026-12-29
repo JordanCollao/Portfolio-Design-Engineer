@@ -122,19 +122,36 @@ h2 { font-size: clamp(52px, 10.5vw, 168px); line-height: 1.05; font-weight: 650;
 .fit .clip { flex: 0 1 auto; width: min(100%, (100svh - 130px) * var(--r)); }
 .fit .head + .row .clip { width: 100%; }
 
-/* LOTTIE */
-.belt { overflow: hidden; padding: 24px 0; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
-.belt:active { cursor: grabbing; }
-/* The list is there twice and motion.js moves it, so the loop has no seam */
-.lotties { display: flex; width: max-content; will-change: transform; }
-.lottie { flex: none; width: clamp(190px, 22vw, 340px); aspect-ratio: 1; padding: 0 clamp(16px, 2vw, 32px); }
-.controls { display: flex; justify-content: center; gap: 12px; padding-top: 24px; }
-.controls button { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: #12141a; color: #fff; transition: scale .16s var(--out); }
+/* LOTTIE: one animation at a time fills the section, in a tint that goes with it. The ten wait below, and the line over each one shows how far it is */
+.lottie { position: relative; overflow: hidden; margin-top: -1px; background: var(--tint); color: #12141a; transition: background .8s; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 5fr) minmax(0, 7fr); min-height: max(100vh, 720px); min-height: max(100svh, 720px); gap: 0 32px; padding: clamp(88px, 8vw, 120px) var(--pad) 40px; }
+.lottie .txt { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+.lottie p { max-width: 400px; text-wrap: pretty; }
+.lottie h3 { margin: 0 0 24px; font-size: clamp(28px, 3.4vw, 54px); line-height: 1.08; font-weight: 650; font-stretch: 125%; letter-spacing: -.035em; min-height: 2.16em; display: flex; align-items: end; }
+.big { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.big div { position: absolute; inset: -7% -4%; opacity: 0; transform: translateX(22%) scale(.86); visibility: hidden; transition: opacity .3s, transform 0s .4s, visibility 0s .4s; }
+.big .on { opacity: 1; transform: none; visibility: visible; transition: opacity .45s .12s, transform .9s .05s var(--out), visibility 0s; }
+.big .off { transform: translateX(-16%) scale(.9); transition: opacity .3s, transform .45s cubic-bezier(.5, 0, .75, 0), visibility 0s .45s; }
+.thumbs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 12px; padding-top: 32px; }
+.thumbs button { position: relative; padding: 14px 6px 4px; border-top: 2px solid rgba(18, 20, 26, .18); }
+.thumbs button::before { content: ''; position: absolute; left: 0; top: -2px; width: 100%; height: 2px; background: #12141a; transform: scaleX(var(--done, 0)); transform-origin: 0 0; }
+.thumbs i { display: block; aspect-ratio: 1; max-width: 104px; margin: 0 auto; opacity: .55; transition: opacity .3s; pointer-events: none; }
+.thumbs [aria-current] i { opacity: 1; }
+.controls { display: flex; gap: 12px; }
+.controls button { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: #12141a; color: #fff; transition: scale .16s var(--out); }
 .controls button:active { scale: .95; }
 .controls button:focus-visible { outline-offset: 3px; }
 .controls [data-toggle] svg + svg, .controls .off svg:first-child { display: none; }
 .controls .off svg + svg { display: block; fill: currentColor; }
-@media (prefers-reduced-motion: reduce) { .down, .down *, .down::after { animation: none; } .bar, .bar.on { transition: none; } }
+@media (max-width: 760px) {
+  .lottie { display: flex; flex-direction: column; min-height: 0; gap: 0; padding-top: 88px; }
+  .lottie .txt { display: contents; }
+  .lottie .big { order: 1; aspect-ratio: 1; margin: 8px 0; }
+  .lottie .txt > :last-child { order: 2; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .lottie h3 { margin: 0; align-items: center; }
+  .thumbs { order: 3; display: flex; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--pad) * -1); padding: 24px var(--pad) 0; }
+  .thumbs button { flex: none; width: 76px; }
+}
+@media (prefers-reduced-motion: reduce) { .down, .down *, .down::after { animation: none; } .bar, .bar.on, .lottie, .big div { transition: none; } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 /* CONTACT */
@@ -143,7 +160,7 @@ h2 { font-size: clamp(52px, 10.5vw, 168px); line-height: 1.05; font-weight: 650;
 .end ul { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: clamp(40px, 6vw, 88px); }
 .end a { display: inline-block; padding: 8px 0; text-decoration: none; }
 
-@media (hover: hover) and (pointer: fine) { .film .screen:hover i { scale: 1.06; } .end a:hover, .me:hover { text-decoration: underline; text-underline-offset: 4px; } }
+@media (hover: hover) and (pointer: fine) { .thumbs button:hover i { opacity: 1; } .film .screen:hover i { scale: 1.06; } .end a:hover, .me:hover { text-decoration: underline; text-underline-offset: 4px; } }
 @media (max-width: 900px) { .head { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .row { flex-direction: column; }
